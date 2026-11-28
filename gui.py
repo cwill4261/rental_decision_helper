@@ -1,3 +1,4 @@
+# Desktop interface for managing the shortlist and exploring ranking results.
 import tkinter as tk
 from tkinter import ttk, messagebox
 from main import SAVE_FILE
@@ -10,7 +11,9 @@ from main import (
 )
 from rental import Rental
 
+# Connect the shortlist window and its forms to the shared rental logic.
 class RentalApp:
+    # Load saved rentals and build the main window.
     def __init__(self, root):
         self.root = root
         self.root.title("Rental Decision Helper")
@@ -37,6 +40,7 @@ class RentalApp:
         frame = ttk.Frame(root)
         frame.pack(fill="both", expand=True, padx=15, pady=5)
 
+        # Choose the details renters can compare side by side in the shortlist.
         columns = (
             "name", "monthly_cost", "bedrooms",
             "bathrooms", "square_feet", "commute"
@@ -82,6 +86,7 @@ class RentalApp:
         toolbar = ttk.Frame(root, padding=10)
         toolbar.pack(side="bottom", fill="x")
 
+        # Connect each toolbar button to the action it performs.
         buttons = [
             ("Add Rental", self.add_rental),
             ("Edit Selected", self.edit_selected_rental),
@@ -101,6 +106,7 @@ class RentalApp:
 
         self.refresh_table()
 
+    # Rebuild the table from the current shortlist after a rental changes.
     def refresh_table(self):
         for item in self.table.get_children():
             self.table.delete(item)
@@ -123,6 +129,7 @@ class RentalApp:
         text=f"{len(self.rentals)} rental(s) in your shortlist"
     )
 
+    # Open the rental form with the selected listing's details filled in.
     def edit_selected_rental(self):
         selected = self.table.selection()
 
@@ -138,6 +145,7 @@ class RentalApp:
         self.add_rental(index)
 
 
+    # Use one form for both new listings and edits to existing rentals.
     def add_rental(self, index=None):
         existing = self.rentals[index] if index is not None else None
 
@@ -174,6 +182,7 @@ class RentalApp:
                 entry.insert(0, str(getattr(existing, attribute)))
 
 
+        # Represent each yes/no amenity with a checkbox.
         amenities = [
             ("pets_allowed", "Pets allowed"),
             ("in_unit_laundry", "In-unit laundry"),
@@ -203,6 +212,7 @@ class RentalApp:
                 variable=variable
             ).grid(row=row, column=0, columnspan=2, sticky="w", pady=3)
 
+        # Validate the form and save the rental before updating the displayed shortlist.
         def save():
             details = {}
 
@@ -292,6 +302,7 @@ class RentalApp:
         )
 
 
+    # Confirm the selected rental before removing it from the saved shortlist.
     def delete_selected_rental(self):
         selected = self.table.selection()
 
@@ -330,6 +341,7 @@ class RentalApp:
         self.refresh_table()
 
 
+    # Let the renter set the limits and amenities a listing must meet.
     def set_requirements(self):
         window = tk.Toplevel(self.root)
         window.title("Rental Requirements")
@@ -398,6 +410,7 @@ class RentalApp:
                 sticky="w", pady=3
             )
 
+        # Keep blank numeric limits open and collect the selected must-have amenities.
         def apply():
             requirements = {}
 
@@ -447,6 +460,7 @@ class RentalApp:
             buttons, text="Cancel", command=window.destroy
         ).pack(side="left", padx=5)
 
+    # Show whether each rental qualifies and list any requirements it misses.
     def show_requirements(self):
         if self.requirements is None:
             messagebox.showinfo(
@@ -485,6 +499,7 @@ class RentalApp:
         )
 
 
+    # Show the scores of qualifying rentals and explain why others were excluded.
     def show_rankings(self):
         if not self.rentals:
             messagebox.showinfo(
@@ -500,6 +515,7 @@ class RentalApp:
             )
             return
 
+        # Filter the shortlist first so excluded rentals cannot affect the scores.
         qualifying = []
         excluded = []
 
@@ -549,6 +565,7 @@ class RentalApp:
         if not ranked:
             text.insert("end", "No rentals meet all requirements.\n")
 
+        # Give equal displayed scores the same rank in the results window.
         previous_score = None
         rank = 0
 
@@ -591,6 +608,7 @@ class RentalApp:
         ).pack(pady=10)
 
 
+    # Let the renter choose how strongly each preference affects the ranking.
     def set_weights(self):
         window = tk.Toplevel(self.root)
         window.title("Preference Weights")
@@ -634,6 +652,7 @@ class RentalApp:
             entry.set(str(current))
             entries[key] = entry
 
+        # Accept whole-number weights from 0 to 5 and require at least one positive weight.
         def apply():
             weights = {}
 
@@ -682,6 +701,7 @@ class RentalApp:
             buttons, text="Cancel", command=window.destroy
         ).pack(side="left", padx=5)
 
+# Start the desktop window and listen for user actions.
 def main():
     root = tk.Tk()
     RentalApp(root)

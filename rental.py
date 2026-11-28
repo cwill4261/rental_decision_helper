@@ -1,3 +1,4 @@
+# A rental record holds the costs and features used in both interfaces.
 from dataclasses import dataclass
 
 
@@ -17,6 +18,7 @@ class Rental:
     community_pool: bool
     covered_parking: bool
 
+    # Combine recurring expenses to get the monthly cost used for budgeting and ranking.
     def total_monthly_cost(self):
         return (
             self.monthly_rent

@@ -1,11 +1,14 @@
+# Console interface and shared logic for saving, filtering, and ranking rentals.
 from rental import Rental
 import math
 import json
 from dataclasses import asdict
 from pathlib import Path
 
+# Keep the shortlist beside the program so both interfaces use the same file.
 SAVE_FILE = Path(__file__).with_name("rentals.json")
 
+# Prompt until the user enters a finite number within the allowed range.
 def get_number(prompt, number_type=float, minimum=0):
     while True:
         try:
@@ -20,6 +23,7 @@ def get_number(prompt, number_type=float, minimum=0):
             print("Enter a valid number.")
 
 
+# Accept short or full yes/no answers for amenity questions.
 def get_yes_no(prompt):
     while True:
         answer = input(prompt).strip().lower()
@@ -32,6 +36,7 @@ def get_yes_no(prompt):
         print("Enter yes or no.")
 
 
+# Require a nonblank name so the rental can be identified in the shortlist.
 def get_required_text(prompt):
     while True:
         value = input(prompt).strip()
@@ -41,6 +46,7 @@ def get_required_text(prompt):
 
         print("This field cannot be blank.")
 
+# Limit selections to the choices shown on the current menu.
 def get_menu_choice(prompt, maximum):
     while True:
         choice = get_number(prompt, int)
@@ -51,6 +57,7 @@ def get_menu_choice(prompt, maximum):
         print(f"Enter a number from 0 to {maximum}.")
 
 
+# Let the user choose a saved rental and edit individual fields.
 def edit_rental(rentals):
     if not rentals:
         print("There are no rentals to edit.")
@@ -119,6 +126,7 @@ def edit_rental(rentals):
         print(f"{label} updated.")
 
 
+# Write to a temporary file before replacing the saved shortlist.
 def save_rentals(rentals):
     data = [asdict(rental) for rental in rentals]
 
@@ -135,6 +143,7 @@ def save_rentals(rentals):
         return False
 
 
+# Load saved rentals, distinguishing a new shortlist from a file that failed to load.
 def load_rentals():
     if not SAVE_FILE.exists():
         return []
@@ -153,6 +162,7 @@ def load_rentals():
         return None
 
 
+# Show each rental's costs, dimensions, commute, and amenities together.
 def view_rentals(rentals):
     if not rentals:
         print("\nNo rentals have been added yet.")
@@ -188,6 +198,7 @@ def view_rentals(rentals):
         )
 
 
+# Collect listing details and use them to build a Rental object.
 def enter_rental():
     print("\nEnter rental details")
 
@@ -223,6 +234,7 @@ def enter_rental():
     )
 
 
+# Allow a blank answer when the renter wants to leave a limit open.
 def get_optional_number(prompt, number_type=float, minimum=0):
     while True:
         text = input(prompt).strip()
@@ -242,6 +254,7 @@ def get_optional_number(prompt, number_type=float, minimum=0):
             print("Enter a valid number or press Enter to skip.")
 
 
+# Collect the budget, size limits, commute limit, and required amenities.
 def enter_requirements():
     print("\nSet Rental Requirements")
     print("Press Enter to skip a numeric requirement.")
@@ -281,6 +294,7 @@ def enter_requirements():
     return requirements
 
 
+# Return each reason a rental fails the renter's must-have requirements.
 def check_requirements(rental, requirements):
     failures = []
 
@@ -343,6 +357,7 @@ def check_requirements(rental, requirements):
     return failures
 
 
+# List qualifying rentals and explain each exclusion.
 def show_requirement_results(rentals, requirements):
     if not rentals:
         print("\nNo rentals have been added yet.")
@@ -374,6 +389,7 @@ def show_requirement_results(rentals, requirements):
             for reason in failures:
                 print(f"  - {reason}")
 
+# Collect importance ratings from 0 to 5 with at least one active preference.
 def enter_weights():
     print("\nSet Preference Weights")
     print("0 = ignore, 1 = slightly important, 5 = very important")
@@ -423,6 +439,7 @@ def enter_weights():
         print("\nChoose at least one weight greater than zero.")
 
 
+# Look up the value to score, calculating the monthly total when needed.
 def get_preference_value(rental, field):
     if field == "monthly_cost":
         return rental.total_monthly_cost()
@@ -430,6 +447,7 @@ def get_preference_value(rental, field):
     return getattr(rental, field)
 
 
+# Rank qualifying rentals and keep a breakdown of each preference's contribution.
 def rank_rentals(rentals, weights):
     if not rentals:
         return []
@@ -460,6 +478,7 @@ def rank_rentals(rentals, weights):
 
             value = get_preference_value(rental, field)
 
+            # Scale numeric values relative to the other qualifying rentals.
             if field in numeric_fields:
                 values = [
                     get_preference_value(item, field)
@@ -468,6 +487,7 @@ def rank_rentals(rentals, weights):
                 lowest = min(values)
                 highest = max(values)
 
+                # Give every rental the midpoint when this feature has the same value for all.
                 if highest == lowest:
                     score = 50.0
                 elif field in lower_is_better:
@@ -477,6 +497,7 @@ def rank_rentals(rentals, weights):
             else:
                 score = 100.0 if value else 0.0
 
+            # Use the preference's share of the total weight to calculate its points.
             contribution = score * weight / total_weight
             weighted_total += contribution
 
@@ -491,6 +512,7 @@ def rank_rentals(rentals, weights):
     return sorted(ranked, key=lambda item: item[1], reverse=True)
 
 
+# Display ranked rentals with their scores, followed by the reasons for exclusions.
 def show_ranked_rentals(rentals, requirements, weights):
     qualifying = []
     excluded = []
@@ -512,6 +534,7 @@ def show_ranked_rentals(rentals, requirements, weights):
         print("Equal final scores are tied.")
 
         ranked = rank_rentals(qualifying, weights)
+        # Give rentals the same rank when their displayed scores tie.
         previous_score = None
         rank = 0
 
@@ -541,6 +564,7 @@ def show_ranked_rentals(rentals, requirements, weights):
             print(f"{rental.name}: {'; '.join(failures)}")
 
 
+# Run the console menu with the current shortlist, requirements, and weights.
 def main():
     print("Welcome to Rental Decision Helper!")
 
