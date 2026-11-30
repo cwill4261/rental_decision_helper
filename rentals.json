@@ -1,0 +1,32 @@
+[
+    {
+        "name": "Oak Landing",
+        "monthly_rent": 1500.0,
+        "monthly_utilities": 100.0,
+        "monthly_parking_fee": 25.0,
+        "bedrooms": 2,
+        "bathrooms": 1.0,
+        "square_feet": 950,
+        "commute_minutes": 15,
+        "pets_allowed": true,
+        "in_unit_laundry": true,
+        "community_gym": true,
+        "community_pool": true,
+        "covered_parking": true
+    },
+    {
+        "name": "Palms Crossing",
+        "monthly_rent": 2500.0,
+        "monthly_utilities": 150.0,
+        "monthly_parking_fee": 50.0,
+        "bedrooms": 2,
+        "bathrooms": 2.0,
+        "square_feet": 1500,
+        "commute_minutes": 15,
+        "pets_allowed": true,
+        "in_unit_laundry": true,
+        "community_gym": true,
+        "community_pool": true,
+        "covered_parking": true
+    }
+]

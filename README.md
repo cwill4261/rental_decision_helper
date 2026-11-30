@@ -19,20 +19,22 @@ The window opens to **Your Rental Shortlist** with two fictional properties. For
 1. Review the two listings. The monthly total includes rent, estimated utilities, and the monthly parking fee. Use **Add Rental** to enter another listing, or select a row and choose **Edit Selected** or **Delete Selected**. These actions update the local sample file.
 2. Choose **Set Requirements**. Enter a maximum monthly total or other limits and check any required amenities. A blank numeric field leaves that limit open. Select **Apply** even if you have no must-haves. **Check Requirements** shows which listings qualify and why others were excluded.
 3. Choose **Set Weights**. Give each preference a whole number from 0 (ignore) to 5 (very important). Choose at least one positive weight, then select **Apply**.
-4. Choose **Rank Rentals**. Read the point breakdown for your first choice. To explore a trade-off, change one or two weights and rank again. Rental records persist between sessions. Reopening the app resets the requirements and weights.
+4. Choose **Rank Rentals** to see each qualifying property's total score out of 100, monthly cost breakdown, bedrooms, bathrooms, square footage, commute, pet policy, and amenities. Excluded properties include the reason they missed a requirement.
+5. Choose **Save printable shortlist** to save the comparison as an HTML file. It opens in your browser, where **Print / Save as PDF** lets you print a copy or save a PDF to share.
 
-### For the peer test
+**Try it with the included rentals.** In **Set Requirements**, leave the limits blank and the required amenities unchecked, then select **Apply**. In **Set Weights**, give monthly cost a 5 and square footage a 1. Leave the other weights at 0. Oak Landing should rank first with 83.3 points. Reverse those two weights and rank again. Palms Crossing should now rank first with 83.3 points.
 
-Before opening **Rank Rentals**, write down what matters most to you and which listing you expect to choose. Then use the app on your own. Which listing would you choose now? Point to one cost, feature, or exclusion that explains your decision. If a step was confusing, record the button, label, or result and what you expected it to do.
+Rental records persist between sessions. Reopening the app resets the requirements and weights.
 
-**Evaluation status:** Peer testing is pending. The measure is whether a renter can identify a qualifying rental and explain how the result fits their stated priorities without coaching. A different choice from their initial pick can still be informative.
+### Peer review and follow-up
 
-| To record after the session | Peer-test record |
+A peer tested the Rental Decision Helper. After the session, I focused on how a renter would read the ranked results and share them with someone else. The original results showed a separate calculation for every weighted feature, which made it hard to scan the properties side by side.
+
+| What I changed | Result |
 | --- | --- |
-| Initial priorities and expected choice | Pending |
-| Final choice, reason, and whether help was needed | Pending |
-| What the peer found helpful or confusing | Pending |
-| Improvement selected, why, and what happened on retest | Pending |
+| Simplified the ranked shortlist | Each qualifying rental shows one total score out of 100, followed by its monthly costs, size, commute, pet policy, and amenities. |
+| Added a printable comparison | The renter can save the shortlist as an HTML file and use the browser to print it or save a PDF to share. |
+| Ran the updated version | I ran the revised program after making the changes, and it appeared to work as intended. |
 
 ## How the ranking works
 

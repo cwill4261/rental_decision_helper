@@ -1,4 +1,8 @@
 # Desktop interface for managing the shortlist and exploring ranking results.
+from html import escape
+from pathlib import Path
+from tkinter import filedialog
+import webbrowser
 import tkinter as tk
 from tkinter import ttk, messagebox
 from main import SAVE_FILE
@@ -562,52 +566,114 @@ class RentalApp:
         scrollbar.pack(side="right", fill="y")
         text.pack(side="left", fill="both", expand=True)
 
-        if not ranked:
-            text.insert("end", "No rentals meet all requirements.\n")
+        # Describe each property using the values entered by the renter.
+        def property_summary(rental):
+            amenities = [
+                ("In-unit laundry", rental.in_unit_laundry),
+                ("Community gym", rental.community_gym),
+                ("Community pool", rental.community_pool),
+                ("Covered parking", rental.covered_parking),
+            ]
+            included = ", ".join(
+                name for name, available in amenities if available
+            )
+            pet_policy = "Pets allowed" if rental.pets_allowed else "No pets"
 
-        # Give equal displayed scores the same rank in the results window.
+            return (
+                f"${rental.total_monthly_cost():,.2f}/month "
+                f"(rent ${rental.monthly_rent:,.2f}, "
+                f"utilities ${rental.monthly_utilities:,.2f}, "
+                f"parking ${rental.monthly_parking_fee:,.2f})\n"
+                f"{rental.bedrooms} bed | {rental.bathrooms:g} bath | "
+                f"{rental.square_feet:,} sq ft | "
+                f"{rental.commute_minutes} min commute\n"
+                f"{pet_policy} | Amenities: {included or 'None listed'}"
+            )
+
+        # Build the shortlist once for both the results window and the report.
+        sections = []
         previous_score = None
-        rank = 0
 
-        for position, (rental, score, details) in enumerate(
-            ranked, start=1
-        ):
+        for position, (rental, score, _) in enumerate(ranked, start=1):
             displayed_score = round(score, 1)
 
             if displayed_score != previous_score:
                 rank = position
-
             previous_score = displayed_score
 
-            text.insert(
-                "end",
-                f"{rank}. {rental.name} — {score:.1f}/100\n"
-                f"Monthly total: "
-                f"${rental.total_monthly_cost():,.2f}\n"
-            )
+            heading = f"{rank}. {rental.name} — {displayed_score:.1f}/100 points"
+            sections.append((heading, property_summary(rental)))
 
-            for detail in details:
-                text.insert("end", f"  {detail}\n")
+        if not ranked:
+            sections.append(("No rentals meet all requirements.", ""))
 
-            text.insert("end", "\n")
+        for rental, failures in excluded:
+            sections.append((
+                f"Excluded — {rental.name}",
+                property_summary(rental) + "\nReason: " + "; ".join(failures)
+            ))
 
-        if excluded:
-            text.insert("end", "EXCLUDED RENTALS\n\n")
-
-            for rental, failures in excluded:
-                text.insert(
-                    "end",
-                    f"{rental.name}\n"
-                    f"  {'; '.join(failures)}\n\n"
-                )
+        for heading, body in sections:
+            text.insert("end", f"{heading}\n{body}\n\n")
 
         text.configure(state="disabled")
 
+        # Save a standalone report the user can print or share.
+        def save_report():
+            filename = filedialog.asksaveasfilename(
+                parent=window,
+                title="Save ranked shortlist",
+                initialfile="rental_shortlist.html",
+                defaultextension=".html",
+                filetypes=[("Web page", "*.html")]
+            )
+            if not filename:
+                return
+
+            cards = "\n".join(
+                f"<section><h2>{escape(heading)}</h2><p>{escape(body)}</p></section>"
+                for heading, body in sections
+            )
+
+            page = """<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Ranked Rental Shortlist</title>
+<style>
+body { font: 16px/1.5 sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem }
+section { border-top: 1px solid #bbb; break-inside: avoid }
+h2 { font-size: 1.1rem; margin-bottom: 0 }
+p { white-space: pre-line; margin-top: .3rem }
+@media print { button { display: none } }
+</style>
+<h1>Ranked Rental Shortlist</h1>
+<p>Scores compare the rentals that meet your requirements using your preferences.</p>
+<button onclick="window.print()">Print / Save as PDF</button>
+""" + cards + "</html>"
+
+            path = Path(filename)
+            try:
+                path.write_text(page, encoding="utf-8")
+            except OSError as error:
+                messagebox.showerror(
+                    "Could not save shortlist", str(error), parent=window
+                )
+                return
+
+            if not webbrowser.open(path.resolve().as_uri()):
+                messagebox.showinfo(
+                    "Shortlist saved", f"Open {path} to print it.", parent=window
+                )
+
+        buttons = ttk.Frame(window)
+        buttons.pack(pady=10)
+
         ttk.Button(
-            window, text="Close", command=window.destroy
-        ).pack(pady=10)
+            buttons, text="Save printable shortlist", command=save_report
+        ).pack(side="left", padx=5)
 
-
+        ttk.Button(
+            buttons, text="Close", command=window.destroy
+        ).pack(side="left", padx=5)
+        
     # Let the renter choose how strongly each preference affects the ranking.
     def set_weights(self):
         window = tk.Toplevel(self.root)
