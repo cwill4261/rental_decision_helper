@@ -2,7 +2,7 @@
 
 Cole Williams · MSBA 270 · University of the Pacific
 
-A renter who has already found a few apartments still has to decide which ones they can afford and what they are willing to trade for more space or a shorter commute. Rental Decision Helper puts the estimated monthly cost next to each property's features, filters the shortlist by must-haves, and ranks the remaining options using the renter's priorities.
+A renter who has already found a few apartments still has to decide which ones they can afford and what they are willing to trade for more space or a shorter commute. Rental Decision Helper puts the estimated monthly cost next to each property's features, filters the shortlist by must-haves, and ranks the remaining options using the renter's priorities. For example, a renter with a $2,500 monthly budget might shortlist Palms Crossing because its advertised rent is $2,500. Once the renter includes $150 in utilities and $50 for parking, the monthly total reaches $2,700. The app shows why the property is $200 over budget before the renter spends time comparing its amenities.
 
 ## Run the app
 
@@ -58,7 +58,16 @@ These checks ran on November 28, 2026, on a separate copy of the two sample list
 | Save both rentals and reload the file | Both records retain all field values | Passed. The reloaded records matched the originals. |
 | Run the console, choose 1, then 0 | Display both rentals and exit | Passed. Both names appeared and the program exited successfully. |
 
-## Python concepts in the code
+## Skills you can gain from this project
+
+After completing the walkthrough and reviewing the code, you should be able to:
+
+- Use a Python class to represent a rental and calculate its total monthly cost from rent, utilities, and parking.
+- Separate must-have requirements from weighted preferences by filtering out rentals that exceed a limit before scoring the remaining options.
+- Test a weighted ranking by predicting which sample rental should win, reversing the cost and square-footage weights, and checking the result.
+- Trace how the app saves a rental to JSON and loads it back into the shortlist the next time the program opens.
+
+The table below shows where to find each concept in the code.
 
 | Concept | Where to look | How the app uses it |
 | --- | --- | --- |
